@@ -3601,6 +3601,10 @@ void Player::RemoveArenaSpellCooldowns(bool removeActivePetCooldowns)
 
 uint32 Player::resetTalentsCost() const
 {
+    uint32 cost = 0;
+    if (sScriptMgr->OnPlayerResetTalentsCost(this, cost, m_resetTalentsCost, m_resetTalentsTime))
+        return cost;
+
     // The first time reset costs 1 gold
     if (m_resetTalentsCost < 1 * GOLD)
         return 1 * GOLD;

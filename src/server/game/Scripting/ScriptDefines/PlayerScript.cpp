@@ -1026,6 +1026,12 @@ void ScriptMgr::OnPlayerGetQuestMinLevel(Player const* player, Quest const* ques
         script->OnPlayerGetQuestMinLevel(player, quest, minLevel));
 }
 
+bool ScriptMgr::OnPlayerResetTalentsCost(Player const* player, uint32& cost, uint32 previousCost, time_t previousCostResetTime)
+{
+    CALL_ENABLED_BOOLEAN_HOOKS_WITH_DEFAULT_FALSE(PlayerScript, PLAYERHOOK_ON_RESET_TALENTS_COST,
+        script->OnPlayerResetTalentsCost(player, cost, previousCost, previousCostResetTime));
+}
+
 PlayerScript::PlayerScript(char const* name, std::vector<uint16> enabledHooks)
     : ScriptObject(name, PLAYERHOOK_END)
 {

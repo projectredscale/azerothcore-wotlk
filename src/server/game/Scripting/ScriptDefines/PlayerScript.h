@@ -239,6 +239,7 @@ enum PlayerHook
     PLAYERHOOK_ON_GET_QUEST_MIN_LEVEL,
     PLAYERHOOK_CAN_ROLL_NEED,
     PLAYERHOOK_CAN_CONSUME_AMMO,
+    PLAYERHOOK_ON_RESET_TALENTS_COST,
     PLAYERHOOK_END
 };
 
@@ -1013,6 +1014,20 @@ public:
      * @return False to block Need for this player
      */
     [[nodiscard]] virtual bool OnPlayerCanRollNeed(Player const* /*player*/, ItemTemplate const* /*proto*/, LootItem const& /*item*/, WorldObject const* /*source*/) { return true; }
+
+    /**
+     * @brief This hook is called when the cost to reset a player's talents is being calculated.
+     *
+     * @param player Contains information about the Player
+     * @param cost The current cost to reset talents, can be modified
+     * @param previousCost The previous cost to reset talents
+     * @param previousCostResetTime The time when the previous cost was reset
+     * @return true to use the cost this script left in cost, false to leave it to the core
+     *
+     * Only a script that returns true owns the cost, so the default is false: a script that enables
+     * every hook without overriding this one must not be able to claim it.
+     */
+    virtual bool OnPlayerResetTalentsCost(Player const* /*player*/, uint32& /*cost*/, uint32 /*previousCost*/, time_t /*previousCostResetTime*/) { return false; }
 };
 
 #endif
