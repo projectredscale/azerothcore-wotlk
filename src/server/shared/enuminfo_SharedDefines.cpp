@@ -424,7 +424,7 @@ AC_API_EXPORT EnumText EnumUtils<SpellAttr2>::ToString(SpellAttr2 value)
         case SPELL_ATTR2_AUTO_REPEAT: return { "SPELL_ATTR2_AUTO_REPEAT", "Ranged auto-attack spell", "" };
         case SPELL_ATTR2_CANNOT_CAST_ON_TAPPED: return { "SPELL_ATTR2_CANNOT_CAST_ON_TAPPED", "Cannot target others' tapped units", "Can only target untapped units, or those tapped by caster" };
         case SPELL_ATTR2_DO_NOT_REPORT_SPELL_FAILURE: return { "SPELL_ATTR2_DO_NOT_REPORT_SPELL_FAILURE", "Unknown attribute 7@Attr2", "" };
-        case SPELL_ATTR2_INCLUDE_IN_ADVANCED_COMBAT_LOG: return { "SPELL_ATTR2_INCLUDE_IN_ADVANCED_COMBAT_LOG", "Unknown attribute 8@Attr2", "not set in 3.0.3" };
+        case SPELL_ATTR2_COOLDOWN_ON_HOLD: return { "SPELL_ATTR2_COOLDOWN_ON_HOLD", "Cooldown on hold (client only)", "Not set in 3.3.5a; was INCLUDE_IN_ADVANCED_COMBAT_LOG, the client sets the spell's cooldown on hold as it is learned and it never expires" };
         case SPELL_ATTR2_ALWAYS_CAST_AS_UNIT: return { "SPELL_ATTR2_ALWAYS_CAST_AS_UNIT", "Unknown attribute 9@Attr2", "" };
         case SPELL_ATTR2_SPECIAL_TAMING_FLAG: return { "SPELL_ATTR2_SPECIAL_TAMING_FLAG", "Unknown attribute 10@Attr2", "Related to taming?" };
         case SPELL_ATTR2_NO_TARGET_PER_SECOND_COST: return { "SPELL_ATTR2_NO_TARGET_PER_SECOND_COST", "Health Funnel", "" };
@@ -468,7 +468,7 @@ AC_API_EXPORT SpellAttr2 EnumUtils<SpellAttr2>::FromIndex(std::size_t index)
         case 5: return SPELL_ATTR2_AUTO_REPEAT;
         case 6: return SPELL_ATTR2_CANNOT_CAST_ON_TAPPED;
         case 7: return SPELL_ATTR2_DO_NOT_REPORT_SPELL_FAILURE;
-        case 8: return SPELL_ATTR2_INCLUDE_IN_ADVANCED_COMBAT_LOG;
+        case 8: return SPELL_ATTR2_COOLDOWN_ON_HOLD;
         case 9: return SPELL_ATTR2_ALWAYS_CAST_AS_UNIT;
         case 10: return SPELL_ATTR2_SPECIAL_TAMING_FLAG;
         case 11: return SPELL_ATTR2_NO_TARGET_PER_SECOND_COST;
@@ -509,7 +509,7 @@ AC_API_EXPORT std::size_t EnumUtils<SpellAttr2>::ToIndex(SpellAttr2 value)
         case SPELL_ATTR2_AUTO_REPEAT: return 5;
         case SPELL_ATTR2_CANNOT_CAST_ON_TAPPED: return 6;
         case SPELL_ATTR2_DO_NOT_REPORT_SPELL_FAILURE: return 7;
-        case SPELL_ATTR2_INCLUDE_IN_ADVANCED_COMBAT_LOG: return 8;
+        case SPELL_ATTR2_COOLDOWN_ON_HOLD: return 8;
         case SPELL_ATTR2_ALWAYS_CAST_AS_UNIT: return 9;
         case SPELL_ATTR2_SPECIAL_TAMING_FLAG: return 10;
         case SPELL_ATTR2_NO_TARGET_PER_SECOND_COST: return 11;
