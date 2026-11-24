@@ -5988,6 +5988,7 @@ void AuraEffect::HandleAuraOverrideSpells(AuraApplication const* aurApp, uint8 m
         return;
 
     Player* target = aurApp->GetTarget()->ToPlayer();
+
     if (!target)
         return;
 
