@@ -21,6 +21,7 @@
 #include <list>
 #include <map>
 #include <sys/stat.h>
+#include <tuple>
 #include <vector>
 
 #if defined(WIN32) || defined(_WIN32)
@@ -67,11 +68,12 @@ std::unordered_map<std::string, WMODoodadData> WmoDoodads;
 
 char const* szWorkDirWmo = "./Buildings";
 
-std::map<std::pair<uint32, uint16>, uint32> uniqueObjectIds;
+std::map<std::tuple<ModelSpawnKind, uint32, uint16>, uint32> uniqueObjectIds;
 
-uint32 GenerateUniqueObjectId(uint32 clientId, uint16 clientDoodadId)
+uint32 GenerateUniqueObjectId(uint32 clientId, uint16 clientDoodadId, ModelSpawnKind kind)
 {
-    return uniqueObjectIds.emplace(std::make_pair(clientId, clientDoodadId), uint32(uniqueObjectIds.size() + 1)).first->second;
+    std::tuple<ModelSpawnKind, uint32, uint16> const key(kind, clientId, clientDoodadId);
+    return uniqueObjectIds.emplace(key, uint32(uniqueObjectIds.size() + 1)).first->second;
 }
 
 // Local testing functions

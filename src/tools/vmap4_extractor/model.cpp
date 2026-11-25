@@ -158,7 +158,7 @@ void Doodad::Extract(ADT::MDDF const& doodadDef, char const* ModelInstName, uint
     Vec3D position = fixCoords(doodadDef.Position);
 
     uint16 nameSet = 0;// not used for models
-    uint32 uniqueId = GenerateUniqueObjectId(doodadDef.UniqueId, 0);
+    uint32 uniqueId = GenerateUniqueObjectId(doodadDef.UniqueId, 0, ModelSpawnKind::TerrainDoodad);
     uint32 tcflags = MOD_M2;
     if (tileX == 65 && tileY == 65)
         tcflags |= MOD_WORLDSPAWN;
@@ -243,7 +243,7 @@ void Doodad::ExtractSet(WMODoodadData const& doodadData, ADT::MODF const& wmo, u
         rotation.y = G3D::toDegrees(rotation.y);
 
         uint16 nameSet = 0;     // not used for models
-        uint32 uniqueId = GenerateUniqueObjectId(wmo.UniqueId, doodadId);
+        uint32 uniqueId = GenerateUniqueObjectId(wmo.UniqueId, doodadId, ModelSpawnKind::WorldModelDoodad);
         uint32 tcflags = MOD_M2;
         if (tileX == 65 && tileY == 65)
             tcflags |= MOD_WORLDSPAWN;

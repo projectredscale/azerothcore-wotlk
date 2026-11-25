@@ -573,7 +573,7 @@ void MapObject::Extract(ADT::MODF const& mapObjDef, char const* WmoInstName, uin
     bounds.max = fixCoords(mapObjDef.Bounds.max);
 
     float scale = 1.0f;
-    uint32 uniqueId = GenerateUniqueObjectId(mapObjDef.UniqueId, 0);
+    uint32 uniqueId = GenerateUniqueObjectId(mapObjDef.UniqueId, 0, ModelSpawnKind::WorldModel);
     uint32 flags = MOD_HAS_BOUND;
     if (tileX == 65 && tileY == 65) flags |= MOD_WORLDSPAWN;
     //write mapID, tileX, tileY, Flags, NameSet, UniqueId, Pos, Rot, Scale, Bound_lo, Bound_hi, name

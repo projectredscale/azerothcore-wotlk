@@ -40,7 +40,18 @@ struct WMODoodadData;
 extern char const* szWorkDirWmo;
 extern std::unordered_map<std::string, WMODoodadData> WmoDoodads;
 
-uint32 GenerateUniqueObjectId(uint32 clientId, uint16 clientDoodadId);
+// The client numbers the doodads an ADT places itself (`MDDF`) and the WMO instances it places
+// (`MODF`) in two separate ranges, so one id can name both an M2 and a WMO. The generated id is the
+// key the tile assembler keeps one spawn per, so the two ranges and the two kinds of doodad a WMO
+// carries have to be told apart here or a WMO loses its spawn to an unrelated M2.
+enum class ModelSpawnKind : uint8
+{
+    TerrainDoodad,      // an M2 the ADT places itself (MDDF)
+    WorldModel,         // a WMO instance the ADT places (MODF)
+    WorldModelDoodad    // an M2 a WMO instance carries (MODD)
+};
+
+uint32 GenerateUniqueObjectId(uint32 clientId, uint16 clientDoodadId, ModelSpawnKind kind);
 
 bool FileExists(char const* file);
 void strToLower(char* str);
