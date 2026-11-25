@@ -208,6 +208,9 @@ void Doodad::ExtractSet(WMODoodadData const& doodadData, ADT::MODF const& wmo, u
             {
                 ModelInstName[nlen - 2] = '2';
                 ModelInstName[nlen - 1] = '\0';
+                // The extension lost a character, and the name is written with `nlen`: a stale one
+                // puts the terminator inside the name and the model is looked up as "<name>.m2\0".
+                --nlen;
             }
         }
 
