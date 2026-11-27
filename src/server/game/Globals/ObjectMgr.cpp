@@ -10237,7 +10237,6 @@ bool ObjectMgr::LoadModuleStringsLocale()
         uint32 id          = fields[1].Get<uint32>();
 
         std::pair<std::string, uint32> pairKey = std::make_pair(module, id);
-        ModuleString& data = _moduleStringStore[pairKey];
 
         ModuleStringContainer::iterator ms = _moduleStringStore.find(pairKey);
         if (ms == _moduleStringStore.end())
@@ -10250,7 +10249,7 @@ bool ObjectMgr::LoadModuleStringsLocale()
         if (locale == LOCALE_enUS)
             continue;
 
-        AddLocaleString(fields[3].Get<std::string>(), locale, data.Content);
+        AddLocaleString(fields[3].Get<std::string>(), locale, ms->second.Content);
         localeCount++;
     } while (result->NextRow());
 
@@ -10273,7 +10272,8 @@ std::string const* ObjectMgr::GetModuleString(std::string module, uint32 id, Loc
 
     LOG_ERROR("sql.sql", "Module string module {} id {} not found in DB.", module, id);
 
-    return (std::string*)"error";
+    static std::string const missingString = "Missing module_string entry in DB.";
+    return &missingString;
 }
 
 bool ObjectMgr::LoadAcoreStrings()

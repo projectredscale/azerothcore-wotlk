@@ -19,7 +19,9 @@
 #define AZEROTHCORE_CHAT_H
 
 #include "ChatCommand.h"
+#include "Log.h"
 #include "ObjectGuid.h"
+#include "Player.h"
 #include "SharedDefines.h"
 #include "StringFormat.h"
 #include "WorldSession.h"
@@ -177,7 +179,14 @@ public:
     template<typename... Args>
     std::string PGetParseModuleString(std::string module, uint32 id, Args&&... args) const
     {
-        return Acore::StringFormat(GetModuleString(module, id)->c_str(), std::forward<Args>(args)...);
+        std::string const* format = GetModuleString(module, id);
+        if (!format)
+        {
+            LOG_ERROR("sql.sql", "Module string module {} id {} not found in DB.", module, id);
+            return "Missing module_string entry in DB.";
+        }
+
+        return Acore::StringFormat(format->c_str(), std::forward<Args>(args)...);
     }
 
     void SendErrorMessage(uint32 entry);
