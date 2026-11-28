@@ -48,6 +48,7 @@ public:
         {
             { "my",        learnAllMyCommandTable },
             { "gm",        HandleLearnAllGMCommand,            rbac::RBAC_PERM_COMMAND_LEARN_ALL_GM, Console::No },
+            { "debug",     HandleLearnDebugSpellsCommand,      rbac::RBAC_PERM_COMMAND_LEARN, Console::No },
             { "crafts",    HandleLearnAllCraftsCommand,        rbac::RBAC_PERM_COMMAND_LEARN_ALL_CRAFTS, Console::No },
             { "default",   HandleLearnAllDefaultCommand,       rbac::RBAC_PERM_COMMAND_LEARN_ALL_DEFAULT, Console::No },
             { "lang",      HandleLearnAllLangCommand,          rbac::RBAC_PERM_COMMAND_LEARN_ALL_LANG, Console::No },
@@ -96,6 +97,19 @@ public:
         }
 
         handler->SendSysMessage(LANG_LEARNING_GM_SKILLS);
+        return true;
+    }
+
+    static bool HandleLearnDebugSpellsCommand(ChatHandler* handler)
+    {
+        Player* const player = handler->GetPlayer();
+        player->learnSpell(63364); // 63364 - Saronite Barrier (reduces damage taken by 99%)
+        player->learnSpell(1908);  // 1908 - Uber Heal Over Time (heals target to full constantly)
+        player->learnSpell(27680); // 27680 - Berserk (+500% damage, +150% speed, 10m duration)
+        player->learnSpell(62555); // 62555 - Berserk (+500% damage, +150% melee haste, 10m duration)
+        player->learnSpell(64238); // 64238 - Berserk (+900% damage, +150% melee haste, 30m duration)
+        player->learnSpell(72525); // 72525 - Berserk (+240% damage, +160% haste, infinite duration)
+        player->learnSpell(66776); // 66776 - Rage (+300% damage, -95% damage taken, +100% speed, infinite duration)
         return true;
     }
 
@@ -317,9 +331,14 @@ public:
         return true;
     }
 
-    static bool HandleLearnAllCraftsCommand(ChatHandler* handler)
+    static bool HandleLearnAllCraftsCommand(ChatHandler* handler, Optional<PlayerIdentifier> player)
     {
-        Player* target = handler->GetSession()->GetPlayer();
+        if (!player)
+            player = PlayerIdentifier::FromTargetOrSelf(handler);
+        if (!player || !player->IsConnected())
+            return false;
+
+        Player* target = player->GetConnectedPlayer();
 
         for (uint32 i = 0; i < sSkillLineStore.GetNumRows(); ++i)
         {
