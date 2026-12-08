@@ -68,6 +68,7 @@ RUN apt-get update                                                     \
         git lsb-base curl unzip default-mysql-client openssl                  \
         default-libmysqlclient-dev libboost-all-dev libssl-dev libmysql++-dev \
         libreadline-dev zlib1g-dev libbz2-dev libncurses5-dev liblzma-dev  \
+        libdw-dev                                                          \
     && rm -rf /var/lib/apt/lists/*
 
 COPY CMakeLists.txt /azerothcore/CMakeLists.txt
@@ -107,6 +108,17 @@ RUN --mount=type=cache,target=/ccache,sharing=locked \
     && ccache --show-stats \
     && cmake --install . --config "$CTYPE"
 
+# A crash record is only worth reading while the binary still carries its own debug sections:
+# mod-crash-report resolves the frames in-process with libdw, and a stripped image turns every
+# future record into a list of addresses. RelWithDebInfo (CTYPE above) is what keeps them today,
+# so this refuses the build the day something stops keeping them, instead of shipping an image
+# whose records are silently useless. binutils arrives with build-essential above.
+RUN readelf -W -S /azerothcore/env/dist/bin/worldserver > /tmp/worldserver.sections \
+    && for section in .debug_info .debug_line; do \
+        grep -qF " $section " /tmp/worldserver.sections || \
+            { echo "error: $section is missing from worldserver: crash records would name addresses only" >&2; exit 1; }; \
+    done
+
 #############################
 # Base runtime for services #
 #############################
@@ -125,6 +137,7 @@ RUN apt-get update \
       libmysqlclient21 libreadline8 libicu74 libncurses5-dev \
       gettext-base default-mysql-client \
       adduser \
+      libdw1t64 gdb \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /azerothcore/env/dist/etc/ /azerothcore/env/ref/etc
