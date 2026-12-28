@@ -97,6 +97,9 @@ public:
 
     uint32 GetTickNumber() const { return m_tickNumber; }
     int32 GetTotalTicks() const;
+    // Change a periodic aura's tick interval while keeping its remaining duration and tick phase,
+    // so that speeding up or slowing down the ticks only changes how many more of them fit.
+    void ChangePeriodKeepingExpiry(int32 period);
     void ResetPeriodic(bool resetPeriodicTimer = false) { if (resetPeriodicTimer) m_periodicTimer = m_amplitude; m_tickNumber = 0;}
     void ResetTicks() { m_tickNumber = 0; }
     [[nodiscard]] bool TryConsumeClientPeriodicTrigger();
@@ -158,6 +161,7 @@ private:
     int32 m_periodicTimer;
     int32 m_amplitude;
     uint32 m_tickNumber;
+    int32 _tickAdjust;
     TimePoint _nextClientTriggerTime;
 
     uint8 const m_effIndex;

@@ -395,7 +395,7 @@ AuraEffect::AuraEffect(Aura* base, uint8 effIndex, int32* baseAmount, Unit* cast
     m_base(base), m_spellInfo(base->GetSpellInfo()),
     m_baseAmount(baseAmount ? * baseAmount : m_spellInfo->Effects[effIndex].BasePoints), m_dieSides(m_spellInfo->Effects[effIndex].DieSides),
     m_critChance(0), m_pctMods(1.0f), m_oldAmount(0), m_isAuraEnabled(true), m_channelData(nullptr),
-    m_spellmod(nullptr), m_periodicTimer(0), m_amplitude(0), m_tickNumber(0), _nextClientTriggerTime(),
+    m_spellmod(nullptr), m_periodicTimer(0), m_amplitude(0), m_tickNumber(0), _tickAdjust(0), _nextClientTriggerTime(),
     m_effIndex(effIndex), m_canBeRecalculated(true), m_isPeriodic(false)
 {
     CalculatePeriodic(caster, true, false);
@@ -605,6 +605,7 @@ void AuraEffect::CalculatePeriodicData()
 
 void AuraEffect::CalculatePeriodic(Unit* caster, bool create, bool load)
 {
+    _tickAdjust = 0;
     m_amplitude = m_spellInfo->Effects[m_effIndex].Amplitude;
 
     // prepare periodics
@@ -7205,5 +7206,26 @@ int32 AuraEffect::GetTotalTicks() const
         }
     }
 
-    return totalTicks;
+    int64 adjusted = int64(totalTicks) + _tickAdjust;
+    if (adjusted < 0)
+        return 0;
+    return int32(adjusted);
+}
+
+void AuraEffect::ChangePeriodKeepingExpiry(int32 period)
+{
+    if (!m_isPeriodic || period <= 0 || m_amplitude <= 0 || period == m_amplitude)
+        return;
+
+    m_periodicTimer = int32(int64(m_periodicTimer) * period / m_amplitude);
+    m_amplitude = period;
+    _tickAdjust = 0;
+
+    if (GetBase()->IsPermanent())
+        return;
+
+    int32 const remaining = GetBase()->GetDuration();
+    int32 const untilNext = m_amplitude - m_periodicTimer;
+    int64 const left = remaining >= untilNext ? 1 + (remaining - untilNext) / m_amplitude : 0;
+    _tickAdjust = int32(int64(m_tickNumber) + left - int64(GetTotalTicks()));
 }
