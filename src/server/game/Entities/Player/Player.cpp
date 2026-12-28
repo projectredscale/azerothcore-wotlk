@@ -15763,13 +15763,26 @@ void Player::_LoadTalents(PreparedQueryResult result)
     {
         do
         {
-            // xinef: checked
             uint32 spellId = (*result)[0].Get<uint32>();
             uint8 specMask = (*result)[1].Get<uint8>();
-            addTalent(spellId, specMask, 0);
-            TalentSpellPos const* talentPos = GetTalentSpellPos(spellId);
-            ASSERT(talentPos);
+            if (addTalent(spellId, specMask, 0))
+                continue;
 
+            LOG_ERROR("entities.player", "Player {} (GUID: {}) has invalid talent spell #{} in `character_talent`, kicking to reset talents on next login.", GetName(), GetGUID().ToString(), spellId);
+
+            CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_CHAR_TALENT_BY_SPELL);
+            stmt->SetData(0, GetGUID().GetRawValue());
+            stmt->SetData(1, spellId);
+            CharacterDatabase.Execute(stmt);
+
+            SetAtLoginFlag(AT_LOGIN_RESET_TALENTS);
+            stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_ADD_AT_LOGIN_FLAG);
+            stmt->SetData(0, uint16(AT_LOGIN_RESET_TALENTS));
+            stmt->SetData(1, GetGUID().GetRawValue());
+            CharacterDatabase.Execute(stmt);
+
+            GetSession()->KickPlayer("Invalid saved talent");
+            return;
         } while (result->NextRow());
     }
 }
