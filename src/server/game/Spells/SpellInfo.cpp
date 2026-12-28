@@ -1466,6 +1466,7 @@ bool SpellInfo::IsAuraExclusiveBySpecificPerCasterWith(SpellInfo const* spellInf
         case SPELL_SPECIFIC_AURA:
         case SPELL_SPECIFIC_STING:
         case SPELL_SPECIFIC_CURSE:
+        case SPELL_SPECIFIC_BANE:
         case SPELL_SPECIFIC_ASPECT:
         case SPELL_SPECIFIC_JUDGEMENT:
         case SPELL_SPECIFIC_WARLOCK_CORRUPTION:
@@ -2214,6 +2215,17 @@ SpellSpecificType SpellInfo::LoadSpellSpecific() const
             }
         case SPELLFAMILY_WARLOCK:
             {
+                // Banes. "Only one Bane per Warlock can be active on any one target"
+                switch (Id)
+                {
+                    case 980: case 1014: case 6217: case 11711: case 11712: case 11713: // Bane of Agony, ranks 1-6
+                    case 603:                                                         // Bane of Doom
+                    case 1225228:                                                     // Bane of Havoc
+                        return SPELL_SPECIFIC_BANE;
+                    default:
+                        break;
+                }
+
                 // only warlock curses have this
                 if (Dispel == DISPEL_CURSE)
                     return SPELL_SPECIFIC_CURSE;
