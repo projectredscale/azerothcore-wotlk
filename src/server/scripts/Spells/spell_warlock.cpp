@@ -30,6 +30,7 @@
 #include "TemporarySummon.h"
 #include "Unit.h"
 #include "Util.h"
+#include <algorithm>
 #include <cmath>
 /*
  * Scripts for spells with SPELLFAMILY_WARLOCK and SPELLFAMILY_GENERIC spells used by warlock players.
@@ -94,6 +95,7 @@ enum WarlockSpells
     SPELL_WARLOCK_NETHER_PROTECTION_ARCANE          = 54373,
     SPELL_WARLOCK_NETHER_PROTECTION_SHADOW          = 54374,
     SPELL_WARLOCK_NETHER_PROTECTION_NATURE          = 54375,
+    SPELL_WARLOCK_GLYPH_OF_CONFLAGRATE              = 56235,
 };
 
 enum WarlockSpellIcons
@@ -1794,6 +1796,65 @@ class spell_warl_nether_protection : public AuraScript
     }
 };
 
+// 17962 - Conflagrate
+class spell_warl_conflagrate : public SpellScript
+{
+    PrepareSpellScript(spell_warl_conflagrate);
+
+    void HandleLaunchTarget(SpellEffIndex effIndex)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!caster || !target || !target->IsAlive())
+            return;
+
+        AuraEffect const* aura = nullptr;
+
+        Unit::AuraEffectList const& periodic = target->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE);
+        for (AuraEffect const* aurEff : periodic)
+        {
+            if (aurEff->GetSpellInfo()->SpellFamilyName != SPELLFAMILY_WARLOCK ||
+                aurEff->GetCasterGUID() != caster->GetGUID())
+                continue;
+
+            // Immolate has priority over Shadowflame
+            if (aurEff->GetSpellInfo()->SpellFamilyFlags[0] & 0x4)
+            {
+                aura = aurEff;
+                break;
+            }
+
+            if (aurEff->GetSpellInfo()->SpellFamilyFlags[2] & 0x00000002)
+                aura = aurEff;
+        }
+
+        if (!aura)
+            return;
+
+        SpellInfo const* spellInfo = GetSpellInfo();
+        uint32 pdamage = uint32(std::max(aura->GetAmount(), 0));
+        pdamage = target->SpellDamageBonusTaken(caster, aura->GetSpellInfo(), pdamage, DOT, aura->GetBase()->GetStackAmount());
+        uint32 pctDir = caster->CalculateSpellDamage(target, spellInfo, effIndex + 1);
+        uint8 baseTotalTicks = uint8(caster->CalcSpellDuration(aura->GetSpellInfo()) / aura->GetSpellInfo()->Effects[EFFECT_0].Amplitude);
+
+        int32 damage = GetEffectValue() + int32(CalculatePct(pdamage * baseTotalTicks, pctDir));
+
+        uint32 pctDot = caster->CalculateSpellDamage(target, spellInfo, effIndex + 2) / 3;
+        GetSpell()->SetSpellValue(SPELLVALUE_BASE_POINT1, int32(CalculatePct(pdamage * baseTotalTicks, pctDot)));
+
+        if (!caster->HasAura(SPELL_WARLOCK_GLYPH_OF_CONFLAGRATE))
+            target->RemoveAurasDueToSpell(aura->GetId(), caster->GetGUID());
+
+        SetHitDamage(GetHitDamage() + damage);
+        PreventHitDefaultEffect(effIndex);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_warl_conflagrate::HandleLaunchTarget, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
 void AddSC_warlock_spell_scripts()
 {
     RegisterSpellScript(spell_warl_nether_protection);
@@ -1839,4 +1900,5 @@ void AddSC_warlock_spell_scripts()
     RegisterSpellScript(spell_warl_soul_leech);
     RegisterSpellScript(spell_warl_t4_2p_bonus_fire);
     RegisterSpellScript(spell_warl_t4_2p_bonus_shadow);
+    RegisterSpellScript(spell_warl_conflagrate);
 }

@@ -341,7 +341,6 @@ void Spell::EffectSchoolDMG(SpellEffIndex effIndex)
 
     if (unitTarget && unitTarget->IsAlive())
     {
-        bool apply_direct_bonus = true;
         switch (m_spellInfo->SpellFamilyName)
         {
             case SPELLFAMILY_GENERIC:
@@ -402,52 +401,6 @@ void Spell::EffectSchoolDMG(SpellEffIndex effIndex)
                                 damage += damage / 4;
                         }
                     }
-                    // Conflagrate - consumes Immolate or Shadowflame
-                    else if (m_spellInfo->TargetAuraState == AURA_STATE_CONFLAGRATE)
-                    {
-                        AuraEffect const* aura = nullptr;                // found req. aura for damage calculation
-
-                        Unit::AuraEffectList const& mPeriodic = unitTarget->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE);
-                        for (Unit::AuraEffectList::const_iterator i = mPeriodic.begin(); i != mPeriodic.end(); ++i)
-                        {
-                            // for caster applied auras only
-                            if ((*i)->GetSpellInfo()->SpellFamilyName != SPELLFAMILY_WARLOCK ||
-                                    (*i)->GetCasterGUID() != unitCaster->GetGUID())
-                                continue;
-
-                            // Immolate
-                            if ((*i)->GetSpellInfo()->SpellFamilyFlags[0] & 0x4)
-                            {
-                                aura = *i;                      // it selected always if exist
-                                break;
-                            }
-
-                            // Shadowflame
-                            if ((*i)->GetSpellInfo()->SpellFamilyFlags[2] & 0x00000002)
-                                aura = *i;                      // remember but wait possible Immolate as primary priority
-                        }
-
-                        // found Immolate or Shadowflame
-                        if (aura)
-                        {
-                            uint32 pdamage = uint32(std::max(aura->GetAmount(), 0));
-                            pdamage = unitTarget->SpellDamageBonusTaken(unitCaster, aura->GetSpellInfo(), pdamage, DOT, aura->GetBase()->GetStackAmount());
-                            uint32 pct_dir = unitCaster->CalculateSpellDamage(unitTarget, m_spellInfo, (effIndex + 1));
-                            uint8 baseTotalTicks = uint8(unitCaster->CalcSpellDuration(aura->GetSpellInfo()) / aura->GetSpellInfo()->Effects[EFFECT_0].Amplitude);
-
-                            damage += int32(CalculatePct(pdamage * baseTotalTicks, pct_dir));
-
-                            uint32 pct_dot = unitCaster->CalculateSpellDamage(unitTarget, m_spellInfo, (effIndex + 2)) / 3;
-                            m_spellValue->EffectBasePoints[1] = m_spellInfo->Effects[EFFECT_1].CalcBaseValue(int32(CalculatePct(pdamage * baseTotalTicks, pct_dot)));
-
-                            apply_direct_bonus = false;
-                            // Glyph of Conflagrate
-                            if (!unitCaster->HasAura(56235))
-                                unitTarget->RemoveAurasDueToSpell(aura->GetId(), unitCaster->GetGUID());
-
-                            break;
-                        }
-                    }
                     // Shadow Bite
                     else if (m_spellInfo->SpellFamilyFlags[1] & 0x400000)
                     {
@@ -494,18 +447,8 @@ void Spell::EffectSchoolDMG(SpellEffIndex effIndex)
                     if (!unitCaster)
                         break;
 
-                    // Ferocious Bite
-                    if (unitCaster->IsPlayer() && (m_spellInfo->SpellFamilyFlags[0] & 0x000800000) && m_spellInfo->SpellVisual[0] == 6587)
-                    {
-                        // converts each extra point of energy into ($f1+$AP/410) additional damage
-                        float ap = unitCaster->GetTotalAttackPowerValue(BASE_ATTACK);
-                        float multiple = ap / 410 + m_spellInfo->Effects[effIndex].DamageMultiplier;
-                        int32 energy = -(unitCaster->ModifyPower(POWER_ENERGY, -30));
-                        damage += int32(energy * multiple);
-                        damage += int32(CalculatePct(unitCaster->GetComboPoints() * ap, 7));
-                    }
                     // Wrath
-                    else if (m_spellInfo->SpellFamilyFlags[0] & 0x00000001)
+                    if (m_spellInfo->SpellFamilyFlags[0] & 0x00000001)
                     {
                         // Improved Insect Swarm
                         if (AuraEffect const* aurEff = unitCaster->GetDummyAuraEffect(SPELLFAMILY_DRUID, 1771, 0))
@@ -680,7 +623,7 @@ void Spell::EffectSchoolDMG(SpellEffIndex effIndex)
                 }
         }
 
-        if (m_originalCaster /*&& damage > 0 Xinef: this can be increased from 0*/ && apply_direct_bonus)
+        if (m_originalCaster /*&& damage > 0 Xinef: this can be increased from 0*/)
         {
             // Xinef: protection
             if (damage < 0)

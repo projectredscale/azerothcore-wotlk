@@ -2140,6 +2140,38 @@ private:
     float _tickReduction = 0.0f;
 };
 
+// -22568 - Ferocious Bite
+class spell_dru_ferocious_bite : public SpellScript
+{
+    PrepareSpellScript(spell_dru_ferocious_bite);
+
+    bool Load() override
+    {
+        Unit* caster = GetCaster();
+        return caster && caster->IsPlayer();
+    }
+
+    void HandleLaunchTarget(SpellEffIndex effIndex)
+    {
+        Player* caster = GetCaster()->ToPlayer();
+        int32 damage = GetEffectValue();
+
+        // converts each extra point of energy into ($f1+$AP/410) additional damage
+        float ap = caster->GetTotalAttackPowerValue(BASE_ATTACK);
+        float multiple = ap / 410 + GetSpellInfo()->Effects[effIndex].DamageMultiplier;
+        int32 energy = -(caster->ModifyPower(POWER_ENERGY, -30));
+        damage += int32(energy * multiple);
+        damage += int32(CalculatePct(caster->GetComboPoints() * ap, 7));
+
+        SetEffectValue(damage);
+    }
+
+    void Register() override
+    {
+        OnEffectLaunchTarget += SpellEffectFn(spell_dru_ferocious_bite::HandleLaunchTarget, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
 void AddSC_druid_spell_scripts()
 {
     RegisterSpellScript(spell_dru_bear_form_passive);
@@ -2197,4 +2229,5 @@ void AddSC_druid_spell_scripts()
     RegisterSpellScript(spell_dru_frenzied_regeneration);
     RegisterSpellScript(spell_dru_insect_swarm);
     RegisterSpellScript(spell_dru_nourish);
+    RegisterSpellScript(spell_dru_ferocious_bite);
 }
